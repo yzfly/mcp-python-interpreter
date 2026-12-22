@@ -155,9 +155,13 @@ File tools and `run_python_code(save_as=...)` check resolved paths, including sy
 
 Inline and subprocess execution run arbitrary Python with the server user's permissions. They can access files or the network independently of these file-tool checks. A subprocess separates interpreter state; it is not an operating-system sandbox. Run only trusted code, or isolate the entire server with a container or a restricted user account. Inline execution has no enforced timeout. `sys.exit()` is reported as an execution error without stopping the MCP server.
 
+### HTTP transports (`streamable-http` / `sse`)
+
+Anyone who can reach the HTTP endpoint can call `run_python_code`, so treat the endpoint itself as remote code execution (CVE-2026-155815). The HTTP transports therefore bind `127.0.0.1` by default. Binding a non-loopback `MCP_HOST` (for example `0.0.0.0` in Docker) requires `MCP_AUTH_TOKEN`; the server refuses to start without it, and every request must carry `Authorization: Bearer <MCP_AUTH_TOKEN>`. Setting `MCP_AUTH_TOKEN` also enforces the token on loopback binds. Keep DNS-rebinding protection enabled and set `MCP_ALLOWED_HOSTS` to the hostnames clients actually use instead of disabling the check. The Docker image defaults to loopback inside the container; publishing the port to other machines requires explicitly setting `MCP_HOST=0.0.0.0` together with `MCP_AUTH_TOKEN`.
+
 ## MCP SDK compatibility
 
-Version 1.2.5 supports MCP Python SDK 1.x (`FastMCP`) and 2.x (`MCPServer`). The standalone `fastmcp` package is not required. The `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT`, `MCP_JSON_RESPONSE`, `MCP_STATELESS_HTTP`, and transport-security environment settings work with either SDK version.
+Version 1.2.5 supports MCP Python SDK 1.x (`FastMCP`) and 2.x (`MCPServer`). The standalone `fastmcp` package is not required. The `MCP_TRANSPORT`, `MCP_HOST`, `MCP_PORT`, `MCP_AUTH_TOKEN`, `MCP_JSON_RESPONSE`, `MCP_STATELESS_HTTP`, and transport-security environment settings work with either SDK version.
 
 
 ## License

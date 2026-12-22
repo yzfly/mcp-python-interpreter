@@ -19,6 +19,8 @@ classifiers = [
 dependencies = [
     # Use the MCP SDK's server directly; the standalone fastmcp package is not needed.
     "mcp>=1.8.0,<3",
+    # Serves the ASGI app when MCP_AUTH_TOKEN bearer authentication is enabled.
+    "uvicorn",
 ]
 
 [project.scripts]
